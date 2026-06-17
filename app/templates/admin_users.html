@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1><i class="fas fa-users-cog"></i> Управление пользователями</h1>
+        <a href="{{ url_for('routes.add_linked_account') }}" class="btn btn-success">
+            <i class="fas fa-user-plus me-2"></i>Добавить аккаунт
+        </a>
+    </div>
+
+    <div class="card">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">Список пользователей</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>ID</th>
+                            <th>Имя</th>
+                            <th>Email</th>
+                            <th>Роль</th>
+                            <th>Дата регистрации</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for user in users %}
+                        <tr class="{% if user.id == current_user.id %}table-success{% endif %}">
+                            <td>{{ user.id }}</td>
+                            <td>
+                                {{ user.username }}
+                                {% if user.id == current_user.id %}
+                                    <span class="badge bg-success ms-2">Вы</span>
+                                {% endif %}
+                                {% if session.get('original_user_id') and session.get('original_user_id') == user.id %}
+                                    <span class="badge bg-warning ms-2">Оригинал</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ user.email }}</td>
+                            <td>
+                                <span class="badge 
+                                    {% if user.role == 'admin' %}bg-danger
+                                    {% elif user.role == 'director' %}bg-purple
+                                    {% elif user.role == 'storekeeper' %}bg-warning
+                                    {% elif user.role == 'manager' %}bg-info
+                                    {% elif user.role == 'accountant' %}bg-success
+                                    {% elif user.role == 'viewer' %}bg-secondary
+                                    {% else %}bg-primary{% endif %}">
+                                    {{ user.role }}
+                                </span>
+                            </td>
+                            <td>{{ user.created_at.strftime('%d.%m.%Y') }}</td>
+                            <td>
+                                <div class="btn-group" role="group">
+                                    <!-- Кнопка переключения аккаунта -->
+                                    {% if user.id != current_user.id %}
+                                    <a href="{{ url_for('routes.switch_account', account_id=user.id) }}" 
+                                       class="btn btn-info btn-sm" title="Войти как {{ user.username }}">
+                                        <i class="fas fa-exchange-alt"></i> Войти как
+                                    </a>
+                                    {% endif %}
+                                    
+                                    <!-- Кнопка удаления (только для не-админов и не себя) -->
+                                    {% if user.id != current_user.id and user.role != 'admin' %}
+                                    <a href="{{ url_for('routes.admin_delete_user', id=user.id) }}" 
+                                       class="btn btn-danger btn-sm"
+                                       onclick="return confirm('Вы уверены, что хотите удалить пользователя {{ user.username }}?');">
+                                        <i class="fas fa-trash"></i> Удалить
+                                    </a>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    {% if session.get('original_user_id') %}
+    <div class="card mt-4 bg-warning">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    <strong>Режим переключения аккаунтов</strong>
+                    <span class="ms-2">Вы сейчас действуете от имени другого пользователя</span>
+                </div>
+                <a href="{{ url_for('routes.switch_back') }}" class="btn btn-dark">
+                    <i class="fas fa-undo-alt me-2"></i>Вернуться к себе
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+.bg-purple {
+    background-color: #6f42c1 !important;
+    color: white;
+}
+.btn-group {
+    gap: 5px;
+}
+</style>
+{% endblock %}

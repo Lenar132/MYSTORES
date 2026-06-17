@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container">
+    <!-- Индикатор режима переключения аккаунтов -->
+    {% if session.get('impersonating') %}
+    <div class="alert alert-warning mb-4">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <i class="fas fa-mask me-2"></i>
+                <strong>Режим просмотра от имени пользователя</strong>
+                <span class="ms-2">Вы просматриваете профиль <strong>{{ current_user.username }}</strong></span>
+            </div>
+            <a href="{{ url_for('routes.switch_back') }}" class="btn btn-sm btn-dark">
+                <i class="fas fa-undo-alt me-1"></i> Вернуться к себе
+            </a>
+        </div>
+    </div>
+    {% endif %}
+
+    <h1 class="mb-4"><i class="fas fa-user"></i> Профиль пользователя</h1>
+    
+    <div class="row">
+        <!-- Левая колонка - Информация о пользователе -->
+        <div class="col-md-4">
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Информация</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Имя:</strong> {{ current_user.username }}</p>
+                    <p><strong>Email:</strong> {{ current_user.email }}</p>
+                    <p><strong>Роль:</strong> 
+                        {% if current_user.role == 'admin' %}
+                            <span class="badge bg-danger">Администратор</span>
+                        {% elif current_user.role == 'director' %}
+                            <span class="badge bg-purple">Директор</span>
+                        {% elif current_user.role == 'storekeeper' %}
+                            <span class="badge bg-warning">Кладовщик</span>
+                        {% elif current_user.role == 'manager' %}
+                            <span class="badge bg-info">Менеджер</span>
+                        {% elif current_user.role == 'accountant' %}
+                            <span class="badge bg-success">Бухгалтер</span>
+                        {% elif current_user.role == 'viewer' %}
+                            <span class="badge bg-secondary">Наблюдатель</span>
+                        {% else %}
+                            <span class="badge bg-primary">Клиент</span>
+                        {% endif %}
+                    </p>
+                    <p><strong>Дата регистрации:</strong> {{ current_user.created_at.strftime('%d.%m.%Y') }}</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-8">
+            <!-- Блок с переключением аккаунтов -->
+            <div class="card mb-4">
+                <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="fas fa-exchange-alt"></i> Мои аккаунты</h5>
+                    <a href="{{ url_for('routes.add_linked_account') }}" class="btn btn-sm btn-light">
+                        <i class="fas fa-plus"></i> Добавить аккаунт
+                    </a>
+                </div>
+                <div class="card-body">
+                    {% if current_user.linked_accounts %}
+                        <div class="list-group">
+                            {% for link in current_user.linked_accounts %}
+                            <div class="list-group-item d-flex justify-content-between align-items-center">
+                                <div>
+                                    <strong>{{ link.linked_user.username }}</strong>
+                                    <br>
+                                    <small class="text-muted">{{ link.linked_user.email }}</small>
+                                    <br>
+                                    <span class="badge 
+                                        {% if link.linked_user.role == 'admin' %}bg-danger
+                                        {% elif link.linked_user.role == 'director' %}bg-purple
+                                        {% elif link.linked_user.role == 'storekeeper' %}bg-warning
+                                        {% elif link.linked_user.role == 'manager' %}bg-info
+                                        {% elif link.linked_user.role == 'accountant' %}bg-success
+                                        {% else %}bg-secondary{% endif %}">
+                                        {{ link.linked_user.role }}
+                                    </span>
+                                </div>
+                                {% if link.linked_user.id != current_user.id %}
+                                <a href="{{ url_for('routes.switch_account', account_id=link.linked_user.id) }}" 
+                                   class="btn btn-outline-primary btn-sm">
+                                    <i class="fas fa-exchange-alt"></i> Переключиться
+                                </a>
+                                {% else %}
+                                <span class="badge bg-primary">Текущий</span>
+                                {% endif %}
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-muted text-center py-3 mb-0">
+                            У вас пока нет добавленных аккаунтов
+                        </p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- История операций -->
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="fas fa-history"></i> История операций</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Дата</th>
+                                    <th>Товар</th>
+                                    <th>Тип</th>
+                                    <th>Количество</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for movement in movements %}
+                                <tr>
+                                    <td>{{ movement.date.strftime('%d.%m.%Y %H:%M') }}</td>
+                                    <td>{{ movement.product.name }}</td>
+                                    <td>
+                                        {% if movement.type == 'приход' %}
+                                            <span class="badge bg-success">Приход</span>
+                                        {% elif movement.type == 'расход' %}
+                                            <span class="badge bg-danger">Расход</span>
+                                        {% else %}
+                                            <span class="badge bg-warning">Продажа</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ movement.quantity }}</td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td colspan="4" class="text-center py-4">
+                                        <i class="fas fa-history fa-3x text-muted mb-3"></i>
+                                        <p class="text-muted">У вас пока нет операций</p>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.bg-purple {
+    background-color: #6f42c1 !important;
+    color: white;
+}
+.list-group-item {
+    transition: all 0.3s;
+}
+.list-group-item:hover {
+    background-color: #f8f9fa;
+}
+</style>
+{% endblock %}

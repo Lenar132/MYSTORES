@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0"><i class="fas fa-sign-in-alt"></i> Вход в систему</h4>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    {{ form.hidden_tag() }}
+                    <div class="mb-3">
+                        {{ form.email.label(class="form-label") }}
+                        {{ form.email(class="form-control", placeholder="Email") }}
+                    </div>
+                    <div class="mb-3">
+                        {{ form.password.label(class="form-label") }}
+                        {{ form.password(class="form-control", placeholder="Пароль") }}
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Войти</button>
+                </form>
+            </div>
+            <div class="card-footer">
+                <div class="text-center mb-2">
+                    Нет аккаунта? <a href="{{ url_for('routes.register') }}">Зарегистрироваться</a>
+                </div>
+                <hr>
+                <div class="text-center">
+                    <small class="text-muted d-block mb-2"><strong>Тестовые пользователи:</strong></small>
+                    <div class="test-users">
+                        <div class="test-user-item">
+                            <span class="badge bg-danger">admin</span>
+                            <span class="text-muted">Lenar@mail.ru / 123</span>
+                        </div>
+                        <div class="test-user-item">
+                            <span class="badge bg-purple">director</span>
+                            <span class="text-muted">director@mail.ru / 123</span>
+                        </div>
+                        <div class="test-user-item">
+                            <span class="badge bg-warning">storekeeper</span>
+                            <span class="text-muted">storekeeper@mail.ru / 123</span>
+                        </div>
+                        <div class="test-user-item">
+                            <span class="badge bg-info">manager</span>
+                            <span class="text-muted">manager@mail.ru / 123</span>
+                        </div>
+                        <div class="test-user-item">
+                            <span class="badge bg-success">accountant</span>
+                            <span class="text-muted">accountant@mail.ru / 123</span>
+                        </div>
+                        <div class="test-user-item">
+                            <span class="badge bg-secondary">viewer</span>
+                            <span class="text-muted">viewer@mail.ru / 123</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.bg-purple {
+    background-color: #6f42c1 !important;
+    color: white;
+}
+
+.test-users {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.test-user-item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 4px 0;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.test-user-item:last-child {
+    border-bottom: none;
+}
+
+.test-user-item .badge {
+    min-width: 80px;
+    font-size: 0.75rem;
+    padding: 4px 10px;
+}
+
+.test-user-item .text-muted {
+    font-size: 0.8rem;
+}
+</style>
+{% endblock %}

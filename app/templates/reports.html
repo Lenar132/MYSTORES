@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container">
+    <h1 class="mb-4"><i class="fas fa-chart-bar"></i> Отчеты по складу</h1>
+    
+    <div class="row">
+        <div class="col-md-3 mb-4">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <h5 class="card-title">Всего товаров</h5>
+                    <h2>{{ products|length }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-4">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <h5 class="card-title">Общий вес/кол-во</h5>
+                    <h2>{{ products|sum(attribute='quantity') }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-4">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <h5 class="card-title">Общая стоимость</h5>
+                    <h2>{{ total_value }} ₽</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-4">
+            <div class="card bg-warning text-white">
+                <div class="card-body">
+                    <h5 class="card-title">Ниже min остатка</h5>
+                    <h2>{{ low_stock|length }}</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6 mb-4">
+            <div class="card">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="mb-0">Товары ниже минимального остатка</h5>
+                </div>
+                <div class="card-body">
+                    {% if low_stock %}
+                        <div class="table-responsive">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Товар</th>
+                                        <th>Остаток</th>
+                                        <th>Мин. остаток</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for product in low_stock %}
+                                    <tr>
+                                        <td>{{ product.name }}</td>
+                                        <td><span class="badge bg-danger">{{ product.quantity }} {{ product.unit }}</span></td>
+                                        <td>{{ product.min_stock }} {{ product.unit }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <p class="text-muted">Нет товаров с низким остатком</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 mb-4">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">Статистика по категориям</h5>
+                </div>
+                <div class="card-body">
+                    {% set categories = {} %}
+                    {% for product in products %}
+                        {% if product.category %}
+                            {% if product.category in categories %}
+                                {% set _ = categories.update({product.category: categories[product.category] + 1}) %}
+                            {% else %}
+                                {% set _ = categories.update({product.category: 1}) %}
+                            {% endif %}
+                        {% endif %}
+                    {% endfor %}
+                    
+                    <ul class="list-group">
+                        {% for cat, count in categories.items() %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            {{ cat }}
+                            <span class="badge bg-primary">{{ count }}</span>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
